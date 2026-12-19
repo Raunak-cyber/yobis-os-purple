@@ -25,11 +25,14 @@ apt-get install -y -qq live-build debootstrap squashfs-tools xorriso mtools dosf
 
 say "Checking that every YOBIS package exists in Debian 13"
 LISTS=$(mktemp -d)
+chmod 755 "$LISTS"
 echo "deb http://deb.debian.org/debian trixie main contrib non-free non-free-firmware" > "$LISTS/sources.list"
 APTOPT=(-o Dir::Etc::SourceList="$LISTS/sources.list" -o Dir::Etc::SourceParts=/dev/null
-        -o Dir::State::Lists="$LISTS" -o APT::Architecture=amd64)
-mkdir -p "$LISTS/partial"
-apt-get "${APTOPT[@]}" update -qq
+        -o Dir::State::Lists="$LISTS/lists/" -o Dir::Cache="$LISTS/cache/"
+        -o APT::Sandbox::User=root -o APT::Architecture=amd64)
+mkdir -p "$LISTS/lists/partial" "$LISTS/cache/archives/partial"
+apt-get "${APTOPT[@]}" update -qq || die "could not download Debian's package list - check the internet connection"
+apt-cache "${APTOPT[@]}" show live-build >/dev/null 2>&1 || die "Debian's package list did not load - check the internet connection and run again"
 missing=()
 while read -r pkg; do
 	pkg=${pkg%%#*}; pkg=${pkg//[[:space:]]/}
@@ -37,7 +40,7 @@ while read -r pkg; do
 	apt-cache "${APTOPT[@]}" show "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
 done < "$SRC/config/package-lists/yobis.list.chroot"
 rm -rf "$LISTS"
-[ ${#missing[@]} -eq 0 ] || die "not found in Debian 13: ${missing[*]}  (remove them from config/package-lists/yobis.list.chroot)"
+[ ${#missing[@]} -eq 0 ] || die "not found in Debian 13: ${missing[*]}  (remove them from distro/config/package-lists/yobis.list.chroot)"
 echo "all packages found"
 
 say "Copying config to $WORK"
