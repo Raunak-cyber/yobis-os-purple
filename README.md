@@ -2,7 +2,7 @@
 
 A privacy-first operating system: no Google, no telemetry, trackers blocked, and you control network, mic and camera. It has Windows-familiar hotkeys and runs from a USB stick.
 
-See **[docs/ROADMAP.md](docs/ROADMAP.md)** for the vision and plan.
+**New here? Read the [User Guide](docs/USER-GUIDE.md)**: boot modes, every `yobis` command, hotkeys and troubleshooting. See [docs/ROADMAP.md](docs/ROADMAP.md) for the vision and plan.
 
 ## Repository layout
 
