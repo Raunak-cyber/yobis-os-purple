@@ -13,7 +13,21 @@ See **[docs/ROADMAP.md](docs/ROADMAP.md)** for the vision and plan.
 | `assets/` | Boot logo data |
 | `docs/` | Roadmap and design notes |
 
-## Build the live USB (quick start)
+## Install YOBIS (no building needed)
+
+Download it from [Releases](https://github.com/Raunak-cyber/yobis-os-purple/releases). These one-liners download the files, join the split parts and verify the checksum. Read a script before you run it.
+
+| You have | Command |
+|---|---|
+| **Windows**, try it inside WSL | `irm https://raw.githubusercontent.com/Raunak-cyber/yobis-os-purple/trunk/get-yobis.ps1 \| iex` |
+| **Windows**, get the ISO for a USB stick | `$env:YOBIS_TYPE='iso'; irm https://raw.githubusercontent.com/Raunak-cyber/yobis-os-purple/trunk/get-yobis.ps1 \| iex` |
+| **Linux** | `curl -fsSL https://raw.githubusercontent.com/Raunak-cyber/yobis-os-purple/trunk/get-yobis.sh \| bash` |
+
+The ISO boots from USB (Rufus on Windows), installs alongside Windows, or runs in VirtualBox/VMware. Full privacy features only work when YOBIS boots directly; inside WSL, Windows controls the network. Intel/AMD (x86-64) only for now.
+
+Brave and Opera GX come pre-installed next to Firefox and Tor Browser.
+
+## Build the live USB yourself (quick start)
 
 In Windows PowerShell, install Debian on a drive with 20 GB+ free (not a full C:): `wsl --install -d Debian --location E:\WSL\Debian`. Then, in Debian:
 

@@ -34,7 +34,7 @@ fi
 say "Installing build tools"
 apt-get update -qq
 apt-get install -y -qq live-build debootstrap squashfs-tools xorriso mtools dosfstools \
-	grub-efi-amd64-bin grub-pc-bin isolinux syslinux-common >/dev/null
+	grub-efi-amd64-bin grub-pc-bin isolinux syslinux-common pigz >/dev/null
 
 say "Checking that every YOBIS package exists in Debian 13"
 LISTS=$(mktemp -d)
@@ -110,4 +110,34 @@ NAME="yobis-os-purple-$(date +%Y%m%d).iso"
 cp "$ISO" "$OUT/$NAME"
 ( cd "$OUT" && sha256sum "$NAME" > "$NAME.sha256" )
 say "Done: $OUT/$NAME  ($(du -h "$OUT/$NAME" | cut -f1))"
+
+# ---------- Optional: Windows WSL package (YOBIS_WSL=1) ----------
+if [ "${YOBIS_WSL:-0}" = 1 ]; then
+	say "Making the WSL package (.wsl)"
+	C="$WORK/chroot"
+	for d in proc sys dev dev/pts; do mount --bind "/$d" "$C/$d"; done
+	trap 'for d in dev/pts dev sys proc; do umount -l "$C/$d" 2>/dev/null || true; done' EXIT
+	# live-USB parts don't belong in WSL; Windows owns the network there
+	chroot "$C" env DEBIAN_FRONTEND=noninteractive apt-get purge -y -qq \
+		live-boot live-config live-config-systemd calamares calamares-settings-debian || true
+	for u in NetworkManager lightdm tlp ufw opensnitch dnscrypt-proxy.socket dnscrypt-proxy \
+		yobis-mode bluetooth zramswap ModemManager wpa_supplicant; do
+		chroot "$C" systemctl mask "$u" >/dev/null 2>&1 || true
+	done
+	chroot "$C" systemctl set-default multi-user.target >/dev/null 2>&1 || true
+	for d in dev/pts dev sys proc; do umount -l "$C/$d"; done
+	trap - EXIT
+	install -D -m 644 "$SRC/wsl/wsl-distribution.conf" "$C/etc/wsl-distribution.conf"
+	install -D -m 644 "$SRC/wsl/wsl.conf" "$C/etc/wsl.conf"
+	install -D -m 755 "$SRC/wsl/wsl-oobe.sh" "$C/usr/lib/yobis/wsl-oobe.sh"
+	install -D -m 644 "$SRC/wsl/yobis.ico" "$C/usr/lib/yobis/yobis.ico"
+	sed -i 's/\r$//' "$C/usr/lib/yobis/wsl-oobe.sh" "$C/etc/wsl-distribution.conf" "$C/etc/wsl.conf"
+	rm -f "$C/etc/resolv.conf" "$C/etc/hostname"
+	WSLNAME="yobis-os-purple-$(date +%Y%m%d).wsl"
+	tar --numeric-owner --xattrs --acls -C "$C" \
+		--exclude='./proc/*' --exclude='./sys/*' --exclude='./dev/*' --exclude='./run/*' \
+		--exclude='./tmp/*' --exclude='./var/cache/apt/archives/*.deb' -cf - . | pigz -6 > "$OUT/$WSLNAME"
+	( cd "$OUT" && sha256sum "$WSLNAME" > "$WSLNAME.sha256" )
+	say "WSL package: $OUT/$WSLNAME  ($(du -h "$OUT/$WSLNAME" | cut -f1))"
+fi
 echo "Write it to a USB stick with Rufus - see DISTRO/README.md"

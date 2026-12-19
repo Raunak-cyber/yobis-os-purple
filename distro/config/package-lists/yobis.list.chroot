@@ -53,6 +53,9 @@ fonts-noto-color-emoji
 libglib2.0-bin
 python3
 libnotify-bin
+curl
+ca-certificates
+pigz
 
 # ---------- Privacy and security layer ----------
 dnscrypt-proxy

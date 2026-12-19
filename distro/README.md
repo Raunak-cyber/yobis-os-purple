@@ -92,7 +92,7 @@ yobis panic           yobis update         yobis forget
 - **Firewall**: all incoming connections are blocked. **OpenSnitch** asks before any app connects out.
 - **Random MAC address** on every network, so Wi-Fi networks can't follow you between places.
 - **No big-tech apps**: blocked in both Flatpak (`/etc/yobis/blocked-apps.txt`, enforced by Flatpak itself) and apt.
-- **Hardened Firefox**: no telemetry, strict tracking protection, HTTPS-only, uBlock Origin, DuckDuckGo search. Tor Browser is included.
+- **Browsers**: Brave and Opera GX pre-installed; **hardened Firefox**: no telemetry, strict tracking protection, HTTPS-only, uBlock Origin, DuckDuckGo search. Tor Browser is included.
 - KeePassXC (passwords), mat2 (removes hidden metadata from photos and documents), AppArmor and firejail sandboxing.
 
 ## Honest limits

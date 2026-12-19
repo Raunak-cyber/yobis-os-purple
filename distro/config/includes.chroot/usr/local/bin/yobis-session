@@ -11,7 +11,17 @@ for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$'
 	xfconf-query -c xfce4-desktop -p "$p" -s "$WALL"
 done
 
-# 3) First login only: welcome message.
+# 3) Make sure Brave and Opera GX exist (only if the build could not pre-install them).
+missing=()
+command -v brave-browser >/dev/null || flatpak info com.brave.Browser >/dev/null 2>&1 || missing+=(com.brave.Browser)
+flatpak info com.opera.opera-gx >/dev/null 2>&1 || missing+=(com.opera.opera-gx)
+if [ ${#missing[@]} -gt 0 ]; then
+	( sleep 20; nmcli networking 2>/dev/null | grep -q enabled && \
+	  flatpak install -y --noninteractive flathub "${missing[@]}" >/dev/null 2>&1 && \
+	  notify-send -a YOBIS -i yobis "YOBIS" "Brave and Opera GX are ready in the Start menu." ) &
+fi
+
+# 4) First login only: welcome message.
 MARK="$HOME/.local/share/yobis/welcomed"
 if [ ! -f "$MARK" ]; then
 	mkdir -p "$(dirname "$MARK")" && touch "$MARK"

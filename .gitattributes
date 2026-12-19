@@ -4,3 +4,4 @@ distro/** text eol=lf
 *.png binary
 *.rgb binary
 *.iso binary
+*.ico binary
