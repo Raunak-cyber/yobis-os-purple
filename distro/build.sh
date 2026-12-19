@@ -44,8 +44,21 @@ rm -rf "$LISTS"
 echo "all packages found"
 
 say "Copying config to $WORK"
-rm -rf "$WORK"
+CACHE_KEEP=/root/yobis-cache
+if [ -d "$WORK" ]; then
+	# A crashed build can leave /proc, /sys or /dev mounted inside the chroot.
+	# Unmount them before deleting anything, and never delete through a mount.
+	if [ -d "$WORK/chroot" ]; then (cd "$WORK" && lb clean >/dev/null 2>&1) || true; fi
+	findmnt -rn -o TARGET | grep -F "$WORK/" | sort -r | while read -r m; do umount -l "$m" 2>/dev/null || true; done
+	if grep -qF "$WORK/" <<<"$(findmnt -rn -o TARGET)"; then
+		die "something is still mounted inside $WORK - run: wsl --shutdown (in PowerShell), then try again"
+	fi
+	# keep downloaded packages so a re-run doesn't download 2 GB again
+	if [ -d "$WORK/cache" ]; then rm -rf "$CACHE_KEEP"; mv "$WORK/cache" "$CACHE_KEEP"; fi
+	rm -rf "$WORK"
+fi
 mkdir -p "$WORK"
+if [ -d "$CACHE_KEEP" ]; then mv "$CACHE_KEEP" "$WORK/cache"; echo "re-using downloaded packages"; fi
 cp -R "$SRC/auto" "$SRC/config" "$WORK/"
 chmod 755 "$WORK"/auto/* "$WORK"/config/hooks/normal/*.hook.chroot
 chmod 755 "$WORK"/config/includes.chroot/usr/local/bin/* "$WORK"/config/includes.chroot/usr/local/sbin/*
@@ -70,7 +83,6 @@ rm -rf "$WORK/config/yobis-assets"
 
 say "Building (30-90 minutes, downloads about 2 GB)"
 cd "$WORK"
-lb clean --purge >/dev/null 2>&1 || true
 lb config
 lb build
 

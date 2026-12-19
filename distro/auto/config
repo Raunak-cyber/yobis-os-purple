@@ -9,8 +9,8 @@ lb config noauto \
 	--binary-images iso-hybrid \
 	--bootloaders "grub-efi,syslinux" \
 	--debian-installer none \
-	--firmware-binary true \
-	--firmware-chroot true \
+	--firmware-binary false \
+	--firmware-chroot false \
 	--memtest none \
 	--security true \
 	--updates true \

@@ -18,6 +18,10 @@ firmware-atheros
 firmware-brcm80211
 firmware-libertas
 firmware-amd-graphics
+firmware-intel-graphics
+firmware-intel-sound
+firmware-mediatek
+firmware-nvidia-graphics
 firmware-sof-signed
 bluez
 blueman
