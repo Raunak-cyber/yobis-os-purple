@@ -15,7 +15,7 @@ See **[docs/ROADMAP.md](docs/ROADMAP.md)** for the vision and plan.
 
 ## Build the live USB (quick start)
 
-In Windows PowerShell: `wsl --install -d Debian`, then in Debian:
+In Windows PowerShell, install Debian on a drive with 20 GB+ free (not a full C:): `wsl --install -d Debian --location E:\WSL\Debian`. Then, in Debian:
 
 ```
 git clone https://github.com/Raunak-cyber/yobis-os-purple.git

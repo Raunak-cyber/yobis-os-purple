@@ -17,6 +17,18 @@ die() { printf '\n\e[31mERROR: %s\e[0m\n' "$*" >&2; exit 1; }
 . /etc/os-release
 [ "${ID:-}" = debian ] || die "build inside WSL Debian (PowerShell: wsl --install -d Debian). Ubuntu's live-build is too old."
 [ "$(df --output=avail -k /root | tail -1)" -gt $((15*1024*1024)) ] || die "need at least 15 GB free inside WSL"
+# WSL's own free space is the virtual disk's maximum size, not the real Windows drive.
+# Warn if the Windows C: drive (where WSL lives by default) is low.
+if [ -d /mnt/c ]; then
+	cfree=$(df --output=avail -k /mnt/c 2>/dev/null | tail -1 || echo 0)
+	if [ "${cfree:-0}" -lt $((20*1024*1024)) ]; then
+		printf '\n\e[33mWARNING: Windows C: has only %s GB free.\e[0m\n' "$((cfree/1024/1024))"
+		echo "If this Debian lives on C: (the default), the build will fill it and fail with read-only/IO errors."
+		echo "Move Debian to a bigger drive first (PowerShell: wsl --manage Debian --move E:\WSL\Debian)."
+		read -r -t 30 -p "Continue anyway? [y/N] " ans || ans=n
+		[ "$ans" = y ] || die "stopped to protect your C: drive"
+	fi
+fi
 
 say "Installing build tools"
 apt-get update -qq

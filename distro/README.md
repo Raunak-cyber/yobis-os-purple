@@ -4,10 +4,12 @@ A privacy-first OS that runs from a USB stick on almost any laptop. It's based o
 
 ## 1. Build the ISO (one time, about 30–90 min)
 
-1. In **PowerShell**, install WSL Debian (Ubuntu's build tools are too old):
+1. In **PowerShell**, install WSL Debian **on the drive with the most free space**. Without `--location`, Windows puts it on C:, and the build writes about 15 GB there. Ubuntu's build tools are too old, so use Debian:
    ```
-   wsl --install -d Debian
+   wsl --update
+   wsl --install -d Debian --location E:\WSL\Debian
    ```
+   Check free space first with `Get-PSDrive C,E`. The drive you pick needs **20 GB+ free**.
 2. Open **Debian** from the Start menu and create a user. Then run:
    ```
    sudo bash /mnt/e/YOBIS/DISTRO/build.sh          # from your E:\YOBIS copy
