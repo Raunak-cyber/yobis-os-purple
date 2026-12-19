@@ -1,33 +1,39 @@
-# Limine Rust Template
+# YOBIS OS Purple
 
-This repository will demonstrate how to set up a basic kernel in Rust using Limine.
+A privacy-first operating system: no Google, no telemetry, trackers blocked, and you control network, mic and camera. It has Windows-familiar hotkeys and runs from a USB stick.
 
-## How to use this?
+See **[docs/ROADMAP.md](docs/ROADMAP.md)** for the vision and plan.
 
-### Dependencies
+## Repository layout
 
-Any `make` command depends on GNU make (`gmake`) and is expected to be run using it. This usually means using `make` on most GNU/Linux distros, or `gmake` on other non-GNU systems.
+| Folder | What it is |
+|---|---|
+| `distro/` | **YOBIS OS Purple live USB** (Debian 13 base, privacy layer, adaptive Start menu, hotkeys). Build guide: [distro/README.md](distro/README.md) |
+| `kernel/` | The YOBIS Rust kernel, booted by Limine (memory map, page allocator, serial diagnostics, framebuffer splash) |
+| `assets/` | Boot logo data |
+| `docs/` | Roadmap and design notes |
 
-All `make all*` targets depend on Rust.
+## Build the live USB (quick start)
 
-Additionally, building an ISO with `make all` requires `xorriso`, and building a HDD/USB image with `make all-hdd` requires `sgdisk` (usually from `gdisk` or `gptfdisk` packages) and `mtools`.
+In Windows PowerShell: `wsl --install -d Debian`, then in Debian:
 
-### Architectural targets
+```
+git clone https://github.com/Raunak-cyber/yobis-os-purple.git
+sudo bash yobis-os-purple/distro/build.sh
+```
 
-The `KARCH` make variable determines the target architecture to build the kernel and image for.
+Write the ISO from `RELEASES/` to a USB stick with Rufus. Full steps and the hotkey list are in [distro/README.md](distro/README.md).
 
-The default `KARCH` is `x86_64`. Other options include: `aarch64`, `riscv64`, and `loongarch64`.
+## Build and run the Rust kernel
 
-Other architectures will need to be enabled in kernel/rust-toolchain.toml
+Needs Rust nightly, `make`, `xorriso` and `qemu`.
 
-### Makefile targets
+```
+make run          # build ISO and boot it in QEMU (BIOS)
+make run-uefi     # same, with UEFI firmware
+make all-hdd      # raw image for a USB stick or disk
+```
 
-Running `make all` will compile the kernel (from the `kernel/` directory) and then generate a bootable ISO image.
+`KARCH` selects the architecture (default `x86_64`; also `aarch64`, `riscv64`, `loongarch64` once they're enabled in `kernel/rust-toolchain.toml`).
 
-Running `make all-hdd` will compile the kernel and then generate a raw image suitable to be flashed onto a USB stick or hard drive/SSD.
-
-Running `make run` will build the kernel and a bootable ISO (equivalent to make all) and then run it using `qemu` (if installed).
-
-Running `make run-hdd` will build the kernel and a raw HDD image (equivalent to make all-hdd) and then run it using `qemu` (if installed).
-
-The `run-uefi` and `run-hdd-uefi` targets are equivalent to their non `-uefi` counterparts except that they boot `qemu` using a UEFI-compatible firmware.
+The kernel started from [limine-rust-template](https://github.com/jasondyoungberg/limine-rust-template) (see `LICENSE`).

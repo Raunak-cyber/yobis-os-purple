@@ -1,0 +1,21 @@
+# YOBIS no-tracking list: Flatpak app IDs that can never be installed.
+# One pattern per line, * = wildcard. Edit with: sudo nano /etc/yobis/blocked-apps.txt
+# Google
+com.google.*
+org.chromium.Chromium
+# Microsoft
+com.microsoft.*
+com.github.IsmaelMartinez.teams_for_linux
+com.skype.*
+# Meta (Facebook, Instagram, WhatsApp)
+com.facebook.*
+com.meta.*
+io.github.mimbrero.WhatsAppDesktop
+# Amazon
+com.amazon.*
+# Other big data-collecting apps
+us.zoom.*
+com.discordapp.*
+com.spotify.*
+com.slack.*
+com.dropbox.*

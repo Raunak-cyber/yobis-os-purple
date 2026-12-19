@@ -1,0 +1,30 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DisableFeedbackCommands": true,
+    "DontCheckDefaultBrowser": true,
+    "NoDefaultBookmarks": true,
+    "OfferToSaveLogins": false,
+    "PasswordManagerEnabled": false,
+    "HttpsOnlyMode": "force_enabled",
+    "DNSOverHTTPS": { "Enabled": false, "Locked": true },
+    "EnableTrackingProtection": {
+      "Value": true,
+      "Locked": true,
+      "Cryptomining": true,
+      "Fingerprinting": true,
+      "EmailTracking": true
+    },
+    "Cookies": { "Behavior": "reject-tracker-and-partition-foreign", "Locked": false },
+    "FirefoxHome": { "Search": true, "TopSites": false, "SponsoredTopSites": false, "Highlights": false, "Pocket": false, "SponsoredPocket": false, "Snippets": false, "Locked": true },
+    "FirefoxSuggest": { "WebSuggestions": false, "SponsoredSuggestions": false, "ImproveSuggest": false, "Locked": true },
+    "UserMessaging": { "ExtensionRecommendations": false, "FeatureRecommendations": false, "SkipOnboarding": true, "MoreFromMozilla": false },
+    "SearchEngines": {
+      "Default": "DuckDuckGo",
+      "Remove": ["Google", "Bing", "Amazon.com", "eBay"]
+    },
+    "Homepage": { "URL": "https://duckduckgo.com", "StartPage": "homepage" }
+  }
+}

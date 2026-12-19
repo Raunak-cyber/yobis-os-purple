@@ -1,0 +1,146 @@
+#!/bin/bash
+# yobis - YOBIS OS Purple control command
+set -u
+
+BLOCKED_APPS=/etc/yobis/blocked-apps.txt
+THEME=/usr/share/yobis/rofi/yobis.rasi
+ROOT=/usr/local/sbin/yobis-root
+
+purple=$'\e[38;5;135m'; green=$'\e[32m'; red=$'\e[31m'; dim=$'\e[2m'; off=$'\e[0m'
+ok()  { printf '  %-26s %s\n' "$1" "${green}$2${off}"; }
+bad() { printf '  %-26s %s\n' "$1" "${red}$2${off}"; }
+note() { command -v notify-send >/dev/null && notify-send -a YOBIS -i security-high "YOBIS" "$1"; echo "$1"; }
+
+mode() {
+	if grep -qw 'yobis.mode=ghost' /proc/cmdline; then echo ghost
+	elif grep -qw 'persistence' /proc/cmdline; then echo saved
+	elif [ -d /run/live ]; then echo live
+	else echo installed; fi
+}
+
+is_blocked() { # $1 = flatpak app id
+	local id=$1 pat
+	while IFS= read -r pat; do
+		pat=${pat%%#*}; pat=${pat//[[:space:]]/}
+		[ -z "$pat" ] && continue
+		# shellcheck disable=SC2053
+		[[ $id == $pat ]] && return 0
+	done < "$BLOCKED_APPS"
+	return 1
+}
+
+net() {
+	case "${1:-toggle}" in
+		on)  nmcli networking on && note "Network ON" ;;
+		off) nmcli networking off && note "Network OFF (kill switch)" ;;
+		toggle) if [ "$(nmcli networking)" = enabled ]; then net off; else net on; fi ;;
+		*) echo "usage: yobis net on|off|toggle"; return 1 ;;
+	esac
+}
+
+mic() {
+	case "${1:-toggle}" in
+		on)  wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0 && note "Microphone ON" ;;
+		off) wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 1 && note "Microphone OFF" ;;
+		toggle) if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | grep -q MUTED; then mic on; else mic off; fi ;;
+		*) echo "usage: yobis mic on|off|toggle"; return 1 ;;
+	esac
+}
+
+cam() {
+	case "${1:-toggle}" in
+		on|off) sudo -n "$ROOT" cam "$1" && note "Camera $(echo "$1" | tr a-z A-Z)" ;;
+		toggle) if lsmod | grep -qw uvcvideo; then cam off; else cam on; fi ;;
+		*) echo "usage: yobis cam on|off|toggle"; return 1 ;;
+	esac
+}
+
+status() {
+	echo "${purple}YOBIS OS Purple - privacy status${off}   ${dim}mode: $(mode)${off}"
+	echo
+	if systemctl is-active --quiet dnscrypt-proxy.socket || systemctl is-active --quiet dnscrypt-proxy; then
+		ok "Encrypted DNS + tracker block" "ON"; else bad "Encrypted DNS + tracker block" "OFF"; fi
+	if grep -q '^# YOBIS-STRICT' /etc/dnscrypt-proxy/yobis-active-blocklist.txt 2>/dev/null; then
+		ok "Strict mode (block Google/Meta)" "ON"; else printf '  %-26s %s\n' "Strict mode (block Google/Meta)" "off"; fi
+	if grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null; then
+		ok "Firewall (incoming)" "BLOCKED"; else bad "Firewall (incoming)" "OFF"; fi
+	if systemctl is-active --quiet opensnitch; then
+		ok "App firewall (outgoing)" "ASKS PER APP"; else bad "App firewall (outgoing)" "OFF"; fi
+	if [ -f /etc/NetworkManager/conf.d/30-yobis-mac.conf ]; then
+		ok "Wi-Fi/Ethernet MAC address" "RANDOM"; else bad "Wi-Fi/Ethernet MAC address" "REAL"; fi
+	if [ "$(nmcli networking 2>/dev/null)" = enabled ]; then
+		printf '  %-26s %s\n' "Network" "on"; else ok "Network" "KILLED"; fi
+	if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | grep -q MUTED; then
+		ok "Microphone" "OFF"; else printf '  %-26s %s\n' "Microphone" "on"; fi
+	if lsmod | grep -qw uvcvideo; then
+		printf '  %-26s %s\n' "Camera" "on"; else ok "Camera" "OFF"; fi
+	echo
+	echo "  ${dim}Blocked app rules: $(grep -cvE '^\s*(#|$)' "$BLOCKED_APPS")   (yobis blocked)${off}"
+}
+
+store() {
+	local term rows id
+	term=$(rofi -dmenu -p "YOBIS Store - search apps" -lines 0 -theme "$THEME" </dev/null) || return 0
+	[ -z "$term" ] && return 0
+	rows=$(flatpak search --columns=application,name,description "$term" 2>/dev/null |
+		while IFS=$'\t' read -r id name desc; do
+			[ -z "$id" ] && continue
+			is_blocked "$id" && continue
+			printf '%s\t%s - %s\n' "$id" "$name" "${desc:0:70}"
+		done)
+	if [ -z "$rows" ]; then note "No allowed apps found for \"$term\""; return 0; fi
+	id=$(printf '%s\n' "$rows" | cut -f2 | rofi -dmenu -i -format i -p "Install" -theme "$THEME") || return 0
+	id=$(printf '%s\n' "$rows" | sed -n "$((id + 1))p" | cut -f1)
+	[ -n "$id" ] && xfce4-terminal -T "YOBIS Store" --hold -x yobis install "$id"
+}
+
+install_app() {
+	local id=${1:-}
+	[ -z "$id" ] && { echo "usage: yobis install <app-id>   (find ids with: yobis search <name>)"; return 1; }
+	if is_blocked "$id"; then
+		echo "${red}Blocked:${off} $id is on the YOBIS no-tracking list ($BLOCKED_APPS)."
+		return 1
+	fi
+	flatpak install -y flathub "$id"
+}
+
+case "${1:-help}" in
+	status)  status ;;
+	store)   store ;;
+	search)  shift; flatpak search --columns=application,name,description "$@" |
+	             while IFS=$'\t' read -r id name desc; do
+	                 [ -n "$id" ] && is_blocked "$id" && continue
+	                 printf '%-40s %s - %s\n' "$id" "$name" "${desc:0:60}"; done ;;
+	install) shift; install_app "${1:-}" ;;
+	remove)  shift; flatpak uninstall -y "$@" ;;
+	apps)    flatpak list --app --columns=name,application ;;
+	blocked) grep -vE '^\s*(#|$)' "$BLOCKED_APPS" ;;
+	net)     shift; net "${1:-toggle}" ;;
+	mic)     shift; mic "${1:-toggle}" ;;
+	cam)     shift; cam "${1:-toggle}" ;;
+	dns)     shift; sudo -n "$ROOT" dns "${1:-}" && note "Encrypted DNS ${1:-}" ;;
+	strict)  shift; sudo -n "$ROOT" strict "${1:-}" && note "Strict mode ${1:-}" ;;
+	panic)
+		nmcli networking off; wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 1; sudo -n "$ROOT" cam off
+		if [ "$(mode)" = ghost ]; then systemctl poweroff; else xflock4; fi ;;
+	update)  sudo apt update && sudo apt full-upgrade -y; flatpak update -y ;;
+	forget)  yobis-menu --forget ;;
+	help|-h|--help|*)
+		cat <<EOF
+${purple}yobis${off} - control YOBIS OS Purple
+
+  yobis status            privacy dashboard
+  yobis store             search and install apps (no big-tech trackers)
+  yobis search <name>     search apps in the terminal
+  yobis install <app-id>  install an app      yobis remove <app-id>
+  yobis apps              list installed apps  yobis blocked  show blocked apps
+  yobis net  on|off       internet kill switch
+  yobis mic  on|off       microphone           yobis cam on|off  camera
+  yobis dns  on|off       encrypted DNS (turn off for hotel/airport Wi-Fi login)
+  yobis strict on|off     also block Google, Meta and Microsoft websites
+  yobis panic             cut network, mic, camera and lock (ghost mode: power off)
+  yobis update            update system and apps
+  yobis forget            erase Start menu learning
+EOF
+		;;
+esac

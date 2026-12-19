@@ -1,0 +1,40 @@
+#!/bin/sh
+# YOBIS OS Purple - final setup inside the image
+set -e
+
+chmod 755 /usr/local/bin/yobis /usr/local/bin/yobis-menu /usr/local/bin/yobis-session /usr/local/sbin/yobis-root
+chmod 440 /etc/sudoers.d/yobis
+visudo -cf /etc/sudoers.d/yobis
+
+# Branding (keep ID=debian so apt and tools keep working)
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="YOBIS OS Purple (Debian 13 base)"/' /usr/lib/os-release
+echo "YOBIS OS Purple \\n \\l" > /etc/issue
+
+# Firewall: block all incoming, allow outgoing (OpenSnitch asks per app)
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+sed -i 's/^DEFAULT_INPUT_POLICY=.*/DEFAULT_INPUT_POLICY="DROP"/' /etc/default/ufw
+sed -i 's/^DEFAULT_OUTPUT_POLICY=.*/DEFAULT_OUTPUT_POLICY="ACCEPT"/' /etc/default/ufw
+
+# Services
+systemctl enable yobis-mode.service
+systemctl enable dnscrypt-proxy.socket || true
+systemctl enable opensnitch.service || true
+systemctl enable ufw.service || true
+systemctl enable tlp.service || true
+
+# zram: compressed RAM swap = smoother on low-RAM laptops
+if [ -f /etc/default/zramswap ]; then
+	sed -i 's/^#\?ALGO=.*/ALGO=zstd/; s/^#\?PERCENT=.*/PERCENT=50/' /etc/default/zramswap
+fi
+
+# Flatpak app store (Flathub) with the YOBIS no-tracking filter enforced by flatpak itself
+mkdir -p /etc/yobis
+grep -vE '^\s*(#|$)' /etc/yobis/blocked-apps.txt | sed 's|^|deny app/|' > /etc/yobis/flatpak-filter
+flatpak remote-add --if-not-exists --filter=/etc/yobis/flatpak-filter \
+	flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+# Wallpaper fallback for any new display
+update-alternatives --install /usr/share/images/desktop-base/desktop-background \
+	desktop-background /usr/share/backgrounds/yobis/horizon.png 100 || true
+
+gtk-update-icon-cache -f /usr/share/icons/hicolor || true

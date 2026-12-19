@@ -1,0 +1,23 @@
+#!/bin/bash
+# Runs at every YOBIS desktop login.
+# 1) Tapping the Windows key alone opens the Start menu (Super combos still work).
+pkill -u "$USER" -x xcape 2>/dev/null
+xcape -e 'Super_L=Alt_L|F1;Super_R=Alt_L|F1' &
+
+# 2) YOBIS wallpaper on every screen.
+WALL=/usr/share/backgrounds/yobis/horizon.png
+sleep 3
+for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$'); do
+	xfconf-query -c xfce4-desktop -p "$p" -s "$WALL"
+done
+
+# 3) First login only: welcome message.
+MARK="$HOME/.local/share/yobis/welcomed"
+if [ ! -f "$MARK" ]; then
+	mkdir -p "$(dirname "$MARK")" && touch "$MARK"
+	notify-send -a YOBIS -i yobis -t 15000 "Welcome to YOBIS OS Purple" \
+	  "Windows key = Start menu (it learns your apps)
+Win+Shift+P = privacy status   Win+Shift+K = internet kill switch
+Win+Shift+M = mic off   Win+Shift+C = camera off   Win+Shift+X = panic
+Win+Shift+A = YOBIS Store.   Type 'yobis help' in a terminal for more."
+fi

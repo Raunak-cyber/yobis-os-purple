@@ -1,0 +1,2 @@
+# Allow the YOBIS kill switches without a password (fixed arguments only).
+%sudo ALL=(root) NOPASSWD: /usr/local/sbin/yobis-root

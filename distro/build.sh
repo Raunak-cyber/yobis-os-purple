@@ -1,0 +1,82 @@
+#!/bin/bash
+# Build the YOBIS OS Purple ISO.
+# Run inside WSL "Debian" (Debian 13) as root, from wherever this folder is:
+#     sudo bash /mnt/e/YOBIS/DISTRO/build.sh        (E:\YOBIS copy)
+#     sudo bash ~/yobis-os-purple/distro/build.sh   (git clone)
+# The finished ISO is copied to ../RELEASES next to this folder (or $YOBIS_OUT).
+set -euo pipefail
+
+SRC="$(cd "$(dirname "$0")" && pwd)"
+WORK=/root/yobis-build          # build on Linux disk, never on E: (NTFS breaks the build)
+OUT="${YOBIS_OUT:-$SRC/../RELEASES}"   # override: YOBIS_OUT=/some/dir
+
+say() { printf '\n\e[38;5;135m==> %s\e[0m\n' "$*"; }
+die() { printf '\n\e[31mERROR: %s\e[0m\n' "$*" >&2; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || die "run with sudo:  sudo bash $0"
+. /etc/os-release
+[ "${ID:-}" = debian ] || die "build inside WSL Debian (PowerShell: wsl --install -d Debian). Ubuntu's live-build is too old."
+[ "$(df --output=avail -k /root | tail -1)" -gt $((15*1024*1024)) ] || die "need at least 15 GB free inside WSL"
+
+say "Installing build tools"
+apt-get update -qq
+apt-get install -y -qq live-build debootstrap squashfs-tools xorriso mtools dosfstools \
+	grub-efi-amd64-bin grub-pc-bin isolinux syslinux-common >/dev/null
+
+say "Checking that every YOBIS package exists in Debian 13"
+LISTS=$(mktemp -d)
+echo "deb http://deb.debian.org/debian trixie main contrib non-free non-free-firmware" > "$LISTS/sources.list"
+APTOPT=(-o Dir::Etc::SourceList="$LISTS/sources.list" -o Dir::Etc::SourceParts=/dev/null
+        -o Dir::State::Lists="$LISTS" -o APT::Architecture=amd64)
+mkdir -p "$LISTS/partial"
+apt-get "${APTOPT[@]}" update -qq
+missing=()
+while read -r pkg; do
+	pkg=${pkg%%#*}; pkg=${pkg//[[:space:]]/}
+	[ -z "$pkg" ] && continue
+	apt-cache "${APTOPT[@]}" show "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
+done < "$SRC/config/package-lists/yobis.list.chroot"
+rm -rf "$LISTS"
+[ ${#missing[@]} -eq 0 ] || die "not found in Debian 13: ${missing[*]}  (remove them from config/package-lists/yobis.list.chroot)"
+echo "all packages found"
+
+say "Copying config to $WORK"
+rm -rf "$WORK"
+mkdir -p "$WORK"
+cp -R "$SRC/auto" "$SRC/config" "$WORK/"
+chmod 755 "$WORK"/auto/* "$WORK"/config/hooks/normal/*.hook.chroot
+chmod 755 "$WORK"/config/includes.chroot/usr/local/bin/* "$WORK"/config/includes.chroot/usr/local/sbin/*
+find "$WORK" -type f \( -name '*.sh' -o -path '*/bin/*' -o -path '*/sbin/*' -o -path '*/auto/*' -o -name '*.chroot' \) -exec sed -i 's/\r$//' {} +
+
+say "Adding the YOBIS boot menu"
+cp -R /usr/share/live/build/bootloaders "$WORK/config/"
+GRUB="$WORK/config/bootloaders/grub-pc"
+if [ -f "$GRUB/grub.cfg" ]; then
+	cp "$WORK/config/yobis-assets/grub-splash.png" "$GRUB/splash.png"
+	if grep -q 'config.cfg' "$GRUB/grub.cfg"; then
+		sed -i '0,/config\.cfg/{/config\.cfg/a source /boot/grub/yobis.cfg
+}' "$GRUB/grub.cfg"
+	else
+		sed -i '1i source /boot/grub/yobis.cfg' "$GRUB/grub.cfg"
+	fi
+	echo "boot menu: Y = YOBIS, G = Ghost, S = Saved, F = Safe graphics"
+else
+	echo "WARNING: grub template not found - ISO will use the standard Debian boot menu"
+fi
+rm -rf "$WORK/config/yobis-assets"
+
+say "Building (30-90 minutes, downloads about 2 GB)"
+cd "$WORK"
+lb clean --purge >/dev/null 2>&1 || true
+lb config
+lb build
+
+ISO=$(ls -1 "$WORK"/*.iso 2>/dev/null | head -1)
+[ -n "$ISO" ] || die "build failed - see $WORK/build.log"
+
+mkdir -p "$OUT"
+NAME="yobis-os-purple-$(date +%Y%m%d).iso"
+cp "$ISO" "$OUT/$NAME"
+( cd "$OUT" && sha256sum "$NAME" > "$NAME.sha256" )
+say "Done: $OUT/$NAME  ($(du -h "$OUT/$NAME" | cut -f1))"
+echo "Write it to a USB stick with Rufus - see DISTRO/README.md"
