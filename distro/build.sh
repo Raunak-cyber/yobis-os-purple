@@ -49,7 +49,10 @@ if [ -d "$WORK" ]; then
 	# A crashed build can leave /proc, /sys or /dev mounted inside the chroot.
 	# Unmount them before deleting anything, and never delete through a mount.
 	if [ -d "$WORK/chroot" ]; then (cd "$WORK" && lb clean >/dev/null 2>&1) || true; fi
-	findmnt -rn -o TARGET | grep -F "$WORK/" | sort -r | while read -r m; do umount -l "$m" 2>/dev/null || true; done
+	mounts=$(findmnt -rn -o TARGET | grep -F "$WORK/" || true)
+	if [ -n "$mounts" ]; then
+		while read -r m; do umount -l "$m" 2>/dev/null || true; done <<<"$(sort -r <<<"$mounts")"
+	fi
 	if grep -qF "$WORK/" <<<"$(findmnt -rn -o TARGET)"; then
 		die "something is still mounted inside $WORK - run: wsl --shutdown (in PowerShell), then try again"
 	fi
@@ -86,7 +89,7 @@ cd "$WORK"
 lb config
 lb build
 
-ISO=$(ls -1 "$WORK"/*.iso 2>/dev/null | head -1)
+ISO=$(find "$WORK" -maxdepth 1 -name "*.iso" -print -quit)
 [ -n "$ISO" ] || die "build failed - see $WORK/build.log"
 
 mkdir -p "$OUT"
