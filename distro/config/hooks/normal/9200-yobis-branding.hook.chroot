@@ -1,0 +1,43 @@
+#!/bin/sh
+# YOBIS branding: replace Debian's wallpapers, installer branding and launcher names.
+set -e
+WALL=/usr/share/backgrounds/yobis/horizon.png
+LOGO=/usr/share/icons/hicolor/256x256/apps/yobis.png
+
+# 1) Every Debian theme wallpaper -> YOBIS (PNG/JPG overwritten, SVG wraps the PNG inline)
+B64=$(base64 -w0 "$WALL")
+find /usr/share/desktop-base /usr/share/images/desktop-base /usr/share/backgrounds/xfce \
+	\( -type f -o -type l \) \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.svg' \) 2>/dev/null |
+	grep -viE 'logo|icon|emblem|grub|login|lock' | while read -r f; do
+	rm -f "$f"
+	case "$f" in
+		*.svg|*.SVG) printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1672" height="941" viewBox="0 0 1672 941"><image width="1672" height="941" xlink:href="data:image/png;base64,%s"/></svg>\n' "$B64" > "$f" ;;
+		*) cp "$WALL" "$f" ;;
+	esac
+done
+
+# 2) Installer (Calamares): YOBIS name and logo
+CB=/etc/calamares/branding
+if [ -d "$CB/debian" ]; then
+	rm -rf "$CB/yobis"; cp -a "$CB/debian" "$CB/yobis"
+	sed -i -e 's/^componentName:.*/componentName:  yobis/' \
+		-e 's/^\( *productName:\).*/\1 YOBIS OS Purple/' \
+		-e 's/^\( *shortProductName:\).*/\1 YOBIS/' \
+		-e 's/^\( *versionedName:\).*/\1 YOBIS OS Purple/' \
+		-e 's/^\( *shortVersionedName:\).*/\1 YOBIS/' \
+		-e 's/^\( *bootloaderEntryName:\).*/\1 YOBIS/' \
+		-e 's/^\( *sidebarBackground:\).*/\1 "#1a0b30"/' \
+		-e 's/^\( *sidebarBackgroundSelected:\).*/\1 "#8b3dff"/' \
+		"$CB/yobis/branding.desc"
+	for img in $(grep -E '^ *(productLogo|productIcon|productWelcome):' "$CB/yobis/branding.desc" | awk '{print $2}' | tr -d '"'); do
+		cp "$LOGO" "$CB/yobis/$img"
+	done
+	sed -i 's/^branding:.*/branding: yobis/' /etc/calamares/settings.conf 2>/dev/null || true
+fi
+
+# 3) Launcher names
+for f in /usr/share/applications/install-debian.desktop /usr/share/applications/calamares*.desktop; do
+	[ -f "$f" ] || continue
+	sed -i -e 's/^Name=.*/Name=Install YOBIS OS Purple/' -e 's/^Icon=.*/Icon=yobis/' "$f"
+done
+echo "YOBIS branding applied"

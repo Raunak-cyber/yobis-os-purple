@@ -10,6 +10,14 @@ sleep 3
 for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$'); do
 	xfconf-query -c xfce4-desktop -p "$p" -s "$WALL"
 done
+# also create the setting for every connected screen, even if xfdesktop hasn't yet
+for m in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}'); do
+	for w in 0 1 2 3; do
+		b="/backdrop/screen0/monitor$m/workspace$w"
+		xfconf-query -c xfce4-desktop -p "$b/last-image" -n -t string -s "$WALL"
+		xfconf-query -c xfce4-desktop -p "$b/image-style" -n -t int -s 5
+	done
+done
 
 # 3) Make sure Brave and Opera GX exist (only if the build could not pre-install them).
 missing=()
