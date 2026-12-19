@@ -53,6 +53,7 @@ fonts-noto-color-emoji
 libglib2.0-bin
 python3
 libnotify-bin
+x11-xserver-utils
 curl
 ca-certificates
 pigz
