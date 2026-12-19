@@ -15,7 +15,13 @@ See **[docs/ROADMAP.md](docs/ROADMAP.md)** for the vision and plan.
 
 ## Install YOBIS (no building needed)
 
-Download it from [Releases](https://github.com/Raunak-cyber/yobis-os-purple/releases). These one-liners download the files, join the split parts and verify the checksum. Read a script before you run it.
+**Download page: https://github.com/Raunak-cyber/yobis-os-purple/releases/latest**
+
+The ISO is split into two parts because of GitHub's 2 GB file limit:
+[ISO part 1](https://github.com/Raunak-cyber/yobis-os-purple/releases/latest/download/yobis-os-purple-amd64.iso.part00) ·
+[ISO part 2](https://github.com/Raunak-cyber/yobis-os-purple/releases/latest/download/yobis-os-purple-amd64.iso.part01) ·
+[SHA256SUMS](https://github.com/Raunak-cyber/yobis-os-purple/releases/latest/download/SHA256SUMS).
+Join them on Windows with `cmd /c copy /b yobis-os-purple-amd64.iso.part00+yobis-os-purple-amd64.iso.part01 yobis-os-purple-amd64.iso`, or on Linux with `cat yobis-os-purple-amd64.iso.part* > yobis-os-purple-amd64.iso`. Live login: `yobis` / `live`. These one-liners download the files, join the split parts and verify the checksum. Read a script before you run it.
 
 | You have | Command |
 |---|---|

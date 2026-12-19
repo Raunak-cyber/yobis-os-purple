@@ -4,6 +4,19 @@
 pkill -u "$USER" -x xcape 2>/dev/null
 xcape -e 'Super_L=Alt_L|F1;Super_R=Alt_L|F1' &
 
+# 1b) Live USB / VM session: no idle screen lock (nothing is stored to protect).
+#     Win+L and the panic key still lock manually. Installed systems keep auto-lock.
+if [ -d /run/live ] || grep -qw 'boot=live' /proc/cmdline; then
+	mkdir -p "$HOME/.config/autostart"
+	printf '[Desktop Entry]\nHidden=true\n' > "$HOME/.config/autostart/light-locker.desktop"
+	pkill -u "$USER" -x light-locker 2>/dev/null
+	xset s off -dpms 2>/dev/null
+	xfconf-query -c xfce4-screensaver -p /saver/enabled -n -t bool -s false 2>/dev/null
+	xfconf-query -c xfce4-screensaver -p /lock/enabled -n -t bool -s false 2>/dev/null
+	xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/lock-screen-suspend-hibernate -n -t bool -s false 2>/dev/null
+	xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/dpms-enabled -n -t bool -s false 2>/dev/null
+fi
+
 # 2) YOBIS wallpaper on every screen.
 WALL=/usr/share/backgrounds/yobis/horizon.png
 sleep 3
