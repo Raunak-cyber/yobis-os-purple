@@ -1,0 +1,18 @@
+{
+  "created": "2026-12-20T00:00:00Z",
+  "updated": "2026-12-20T00:00:00Z",
+  "name": "002-yobis-timesync",
+  "description": "YOBIS: always allow clock sync",
+  "enabled": true,
+  "precedence": true,
+  "nolog": false,
+  "action": "allow",
+  "duration": "always",
+  "operator": {
+    "type": "simple",
+    "operand": "process.path",
+    "sensitive": false,
+    "data": "/usr/lib/systemd/systemd-timesyncd",
+    "list": null
+  }
+}
