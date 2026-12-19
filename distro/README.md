@@ -1,5 +1,7 @@
 # YOBIS OS Purple — Live USB
 
+> Using YOBIS rather than building it? See the **[User Guide](../docs/USER-GUIDE.md)**.
+
 A privacy-first OS that runs from a USB stick on almost any laptop. It's based on Debian 13 with a light XFCE desktop and a Windows-style taskbar and hotkeys. No Google services, no telemetry, and big-tech apps are blocked.
 
 ## 1. Build the ISO (one time, about 30–90 min)
