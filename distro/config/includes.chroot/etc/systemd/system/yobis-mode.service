@@ -1,0 +1,12 @@
+[Unit]
+Description=YOBIS boot mode (ghost / saved / live) privacy setup
+After=local-fs.target
+Before=NetworkManager.service display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/yobis-root boot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

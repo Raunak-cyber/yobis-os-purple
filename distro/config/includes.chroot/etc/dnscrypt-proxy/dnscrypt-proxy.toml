@@ -1,0 +1,25 @@
+# YOBIS OS Purple - encrypted DNS with tracker blocking.
+# Debian starts this through dnscrypt-proxy.socket on 127.0.2.1:53
+listen_addresses = []
+
+require_dnssec = true
+require_nolog = true
+require_nofilter = false
+ipv6_servers = false
+dnscrypt_servers = true
+doh_servers = true
+block_ipv6 = false
+cache = true
+
+[query_log]
+  file = ''
+
+[blocked_names]
+  blocked_names_file = '/etc/dnscrypt-proxy/yobis-active-blocklist.txt'
+
+[sources]
+  [sources.public-resolvers]
+    urls = ['https://raw.githubusercontent.com/DNSCrypt/dnscrypt-resolvers/master/v3/public-resolvers.md', 'https://download.dnscrypt.info/resolvers-list/v3/public-resolvers.md']
+    cache_file = '/var/cache/dnscrypt-proxy/public-resolvers.md'
+    minisign_key = 'RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3'
+    refresh_delay = 72

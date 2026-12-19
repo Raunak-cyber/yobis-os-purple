@@ -1,0 +1,18 @@
+# YOBIS strict mode: block Google, Meta and Microsoft completely (yobis strict on).
+# Note: YouTube, Gmail, Instagram, WhatsApp Web and Outlook stop working.
+google.com
+google.co.in
+googleapis.com
+gstatic.com
+googleusercontent.com
+youtube.com
+ytimg.com
+facebook.com
+fbcdn.net
+instagram.com
+whatsapp.com
+whatsapp.net
+microsoft.com
+live.com
+msn.com
+bing.com

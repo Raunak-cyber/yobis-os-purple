@@ -1,0 +1,37 @@
+# YOBIS tracker blocklist (always on). A name also blocks its subdomains.
+# Google ads and analytics
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+google-analytics.com
+googletagmanager.com
+googletagservices.com
+adservice.google.com
+app-measurement.com
+firebaselogging-pa.googleapis.com
+crashlytics.com
+# Meta tracking
+connect.facebook.net
+pixel.facebook.com
+an.facebook.com
+# Microsoft telemetry and ads
+vortex.data.microsoft.com
+telemetry.microsoft.com
+settings-win.data.microsoft.com
+browser.events.data.msn.com
+clarity.ms
+bat.bing.com
+# Amazon ads
+amazon-adsystem.com
+# Common trackers
+scorecardresearch.com
+hotjar.com
+mixpanel.com
+api.segment.io
+cdn.segment.com
+adjust.com
+appsflyer.com
+criteo.com
+taboola.com
+outbrain.com
+quantserve.com

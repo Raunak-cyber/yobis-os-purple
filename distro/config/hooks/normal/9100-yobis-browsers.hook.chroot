@@ -1,0 +1,18 @@
+#!/bin/sh
+# YOBIS: Brave (official Debian repo) and Opera GX (official Flathub package).
+# A failure here never stops the build: yobis-session installs any missing browser at first login.
+set +e
+export DEBIAN_FRONTEND=noninteractive
+
+KEY=/usr/share/keyrings/brave-browser-archive-keyring.gpg
+if curl -fsSLo "$KEY" https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg; then
+	echo "deb [signed-by=$KEY arch=amd64] https://brave-browser-apt-release.s3.brave.com/ stable main" \
+		> /etc/apt/sources.list.d/brave-browser-release.list
+	apt-get update -qq && apt-get install -y -qq brave-browser && echo "YOBIS: Brave installed (apt)"
+fi
+dpkg -s brave-browser >/dev/null 2>&1 || echo "YOBIS WARNING: Brave not installed at build time"
+
+flatpak install -y --noninteractive --system flathub com.opera.opera-gx \
+	&& echo "YOBIS: Opera GX installed (Flathub)" \
+	|| echo "YOBIS WARNING: Opera GX not installed at build time"
+exit 0

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=YOBIS session
+Comment=Windows key opens Start menu; first-login setup
+Exec=yobis-session
+OnlyShowIn=XFCE;
+NoDisplay=true

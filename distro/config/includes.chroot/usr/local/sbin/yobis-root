@@ -1,0 +1,41 @@
+#!/bin/bash
+# yobis-root - the few YOBIS actions that need root. Only fixed arguments are accepted.
+set -eu
+
+DNS_CONF=/etc/NetworkManager/conf.d/20-yobis-dns.conf
+LISTS=/etc/dnscrypt-proxy
+ACTIVE=$LISTS/yobis-active-blocklist.txt
+
+[ "$(id -u)" -eq 0 ] || { echo "yobis-root must run as root" >&2; exit 1; }
+
+build_blocklist() { # $1 = on|off (strict)
+	{
+		cat "$LISTS/yobis-trackers.txt"
+		if [ "$1" = on ]; then echo "# YOBIS-STRICT"; cat "$LISTS/yobis-strict.txt"; fi
+	} > "$ACTIVE.tmp"
+	chmod 644 "$ACTIVE.tmp"
+	mv -f "$ACTIVE.tmp" "$ACTIVE"
+	systemctl --no-block try-restart dnscrypt-proxy 2>/dev/null || true
+}
+
+case "${1:-} ${2:-}" in
+	"cam on")   modprobe uvcvideo ;;
+	"cam off")  modprobe -r uvcvideo || { echo "Camera is in use - close the app using it first." >&2; exit 1; } ;;
+	"dns on")
+		[ -f "$DNS_CONF.disabled" ] && mv -f "$DNS_CONF.disabled" "$DNS_CONF"
+		systemctl start dnscrypt-proxy.socket dnscrypt-proxy
+		systemctl reload NetworkManager ;;
+	"dns off")
+		[ -f "$DNS_CONF" ] && mv -f "$DNS_CONF" "$DNS_CONF.disabled"
+		systemctl reload NetworkManager ;;
+	"strict on")  build_blocklist on ;;
+	"strict off") build_blocklist off ;;
+	"boot ")
+		# called once at boot by yobis-mode.service
+		build_blocklist off
+		if grep -qw 'yobis.mode=ghost' /proc/cmdline; then
+			modprobe -r uvcvideo 2>/dev/null || true
+			build_blocklist on
+		fi ;;
+	*) echo "usage: yobis-root cam|dns|strict on|off" >&2; exit 2 ;;
+esac

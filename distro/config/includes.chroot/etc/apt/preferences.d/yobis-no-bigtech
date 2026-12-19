@@ -1,0 +1,4 @@
+# YOBIS: these big-tech packages can never be installed with apt.
+Package: google-chrome* google-earth* chromium* microsoft-edge* code code-insiders teams* skypeforlinux zoom discord slack-desktop spotify-client dropbox onedrive
+Pin: release a=*
+Pin-Priority: -1

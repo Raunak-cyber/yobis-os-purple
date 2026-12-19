@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Start
+Comment=YOBIS Start menu (Windows key)
+Exec=yobis-menu
+Icon=yobis

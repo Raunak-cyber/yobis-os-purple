@@ -1,0 +1,7 @@
+# Linux build files must keep LF line endings even when cloned on Windows
+distro/** text eol=lf
+*.sh text eol=lf
+*.png binary
+*.rgb binary
+*.iso binary
+*.ico binary

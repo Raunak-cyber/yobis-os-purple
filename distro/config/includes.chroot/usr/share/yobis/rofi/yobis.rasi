@@ -1,0 +1,68 @@
+/* YOBIS OS Purple - Start menu theme */
+configuration {
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    font: "Noto Sans 11";
+}
+
+* {
+    bg:       #0d0418ee;
+    bg-alt:   #1c0a33;
+    fg:       #ece4ff;
+    fg-dim:   #9c8cc0;
+    accent:   #8b3dff;
+    background-color: transparent;
+    text-color: @fg;
+}
+
+window {
+    location: south west;
+    anchor: south west;
+    x-offset: 8px;
+    y-offset: -52px;
+    width: 460px;
+    border: 1px;
+    border-color: @accent;
+    border-radius: 12px;
+    background-color: @bg;
+}
+
+mainbox {
+    padding: 14px;
+    spacing: 10px;
+    children: [ inputbar, message, listview ];
+}
+
+inputbar {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: @bg-alt;
+    children: [ prompt, entry ];
+    spacing: 10px;
+}
+
+prompt { text-color: @accent; }
+entry  { placeholder: "Type to search apps"; placeholder-color: @fg-dim; }
+
+message { padding: 0 4px; }
+textbox { text-color: @fg-dim; font: "Noto Sans 9"; }
+
+listview {
+    lines: 12;
+    scrollbar: false;
+    spacing: 2px;
+}
+
+element {
+    padding: 8px 10px;
+    border-radius: 8px;
+    spacing: 12px;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color: #ffffff;
+}
+
+element-icon { size: 24px; }
+element-text { vertical-align: 0.5; text-color: inherit; }

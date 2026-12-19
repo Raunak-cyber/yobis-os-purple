@@ -1,33 +1,53 @@
-# Limine Rust Template
+# YOBIS OS Purple
 
-This repository will demonstrate how to set up a basic kernel in Rust using Limine.
+A privacy-first operating system: no Google, no telemetry, trackers blocked, and you control network, mic and camera. It has Windows-familiar hotkeys and runs from a USB stick.
 
-## How to use this?
+See **[docs/ROADMAP.md](docs/ROADMAP.md)** for the vision and plan.
 
-### Dependencies
+## Repository layout
 
-Any `make` command depends on GNU make (`gmake`) and is expected to be run using it. This usually means using `make` on most GNU/Linux distros, or `gmake` on other non-GNU systems.
+| Folder | What it is |
+|---|---|
+| `distro/` | **YOBIS OS Purple live USB** (Debian 13 base, privacy layer, adaptive Start menu, hotkeys). Build guide: [distro/README.md](distro/README.md) |
+| `kernel/` | The YOBIS Rust kernel, booted by Limine (memory map, page allocator, serial diagnostics, framebuffer splash) |
+| `assets/` | Boot logo data |
+| `docs/` | Roadmap and design notes |
 
-All `make all*` targets depend on Rust.
+## Install YOBIS (no building needed)
 
-Additionally, building an ISO with `make all` requires `xorriso`, and building a HDD/USB image with `make all-hdd` requires `sgdisk` (usually from `gdisk` or `gptfdisk` packages) and `mtools`.
+Download it from [Releases](https://github.com/Raunak-cyber/yobis-os-purple/releases). These one-liners download the files, join the split parts and verify the checksum. Read a script before you run it.
 
-### Architectural targets
+| You have | Command |
+|---|---|
+| **Windows**, try it inside WSL | `irm https://raw.githubusercontent.com/Raunak-cyber/yobis-os-purple/trunk/get-yobis.ps1 \| iex` |
+| **Windows**, get the ISO for a USB stick | `$env:YOBIS_TYPE='iso'; irm https://raw.githubusercontent.com/Raunak-cyber/yobis-os-purple/trunk/get-yobis.ps1 \| iex` |
+| **Linux** | `curl -fsSL https://raw.githubusercontent.com/Raunak-cyber/yobis-os-purple/trunk/get-yobis.sh \| bash` |
 
-The `KARCH` make variable determines the target architecture to build the kernel and image for.
+The ISO boots from USB (Rufus on Windows), installs alongside Windows, or runs in VirtualBox/VMware. Full privacy features only work when YOBIS boots directly; inside WSL, Windows controls the network. Intel/AMD (x86-64) only for now.
 
-The default `KARCH` is `x86_64`. Other options include: `aarch64`, `riscv64`, and `loongarch64`.
+Brave and Opera GX come pre-installed next to Firefox and Tor Browser.
 
-Other architectures will need to be enabled in kernel/rust-toolchain.toml
+## Build the live USB yourself (quick start)
 
-### Makefile targets
+In Windows PowerShell, install Debian on a drive with 20 GB+ free (not a full C:): `wsl --install -d Debian --location E:\WSL\Debian`. Then, in Debian:
 
-Running `make all` will compile the kernel (from the `kernel/` directory) and then generate a bootable ISO image.
+```
+git clone https://github.com/Raunak-cyber/yobis-os-purple.git
+sudo bash yobis-os-purple/distro/build.sh
+```
 
-Running `make all-hdd` will compile the kernel and then generate a raw image suitable to be flashed onto a USB stick or hard drive/SSD.
+Write the ISO from `RELEASES/` to a USB stick with Rufus. Full steps and the hotkey list are in [distro/README.md](distro/README.md).
 
-Running `make run` will build the kernel and a bootable ISO (equivalent to make all) and then run it using `qemu` (if installed).
+## Build and run the Rust kernel
 
-Running `make run-hdd` will build the kernel and a raw HDD image (equivalent to make all-hdd) and then run it using `qemu` (if installed).
+Needs Rust nightly, `make`, `xorriso` and `qemu`.
 
-The `run-uefi` and `run-hdd-uefi` targets are equivalent to their non `-uefi` counterparts except that they boot `qemu` using a UEFI-compatible firmware.
+```
+make run          # build ISO and boot it in QEMU (BIOS)
+make run-uefi     # same, with UEFI firmware
+make all-hdd      # raw image for a USB stick or disk
+```
+
+`KARCH` selects the architecture (default `x86_64`; also `aarch64`, `riscv64`, `loongarch64` once they're enabled in `kernel/rust-toolchain.toml`).
+
+The kernel started from [limine-rust-template](https://github.com/jasondyoungberg/limine-rust-template) (see `LICENSE`).
