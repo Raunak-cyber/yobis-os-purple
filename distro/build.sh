@@ -25,7 +25,8 @@ if [ -d /mnt/c ]; then
 		printf '\n\e[33mWARNING: Windows C: has only %s GB free.\e[0m\n' "$((cfree/1024/1024))"
 		echo "If this Debian lives on C: (the default), the build will fill it and fail with read-only/IO errors."
 		echo "Move Debian to a bigger drive first (PowerShell: wsl --manage Debian --move E:\WSL\Debian)."
-		read -r -t 30 -p "Continue anyway? [y/N] " ans || ans=n
+		if [ "${YOBIS_ASSUME_YES:-0}" = 1 ]; then ans=y; echo "YOBIS_ASSUME_YES=1: continuing (Debian is on another drive)"
+		else read -r -t 30 -p "Continue anyway? [y/N] " ans || ans=n; fi
 		[ "$ans" = y ] || die "stopped to protect your C: drive"
 	fi
 fi
