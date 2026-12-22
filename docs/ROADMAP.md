@@ -22,7 +22,7 @@ Track B is what people can use now. Track A builds the deep OS and security skil
 
 ## Track B — milestones
 
-1. **Bootable live USB** ✅ *config ready, first build pending*
+1. **Bootable live USB** ✅ *v0.1.0 released 19 December 2026; v0.1.1 fixes are in the code, not yet released*
    - Boot modes: YOBIS / Ghost (RAM only) / Saved (persistent) / Safe graphics
    - Windows-familiar hotkeys + YOBIS privacy keys (kill switch, mic, camera, panic)
    - Adaptive Start menu that learns apps by usage and time of day, on-device only
@@ -31,7 +31,7 @@ Track B is what people can use now. Track A builds the deep OS and security skil
 2. **Privacy dashboard app**: graphical version of `yobis status`, with per-app network history.
 3. **YOBIS Store**: graphical store with permission labels, plus YOBIS web/WASM apps.
 4. **Playground**: built-in code editor with templates, test and one-click publish to the community store (signed, scanned, sandboxed).
-5. **Own desktop shell**: turn `WEB-PREVIEW` into the real shell (Tauri/Rust).
+5. **Own desktop shell**: turn `web-preview/` into the real shell (Tauri/Rust).
 6. **Phone edition**: AOSP-based, needs a build server.
 
 ## Track A — next kernel steps

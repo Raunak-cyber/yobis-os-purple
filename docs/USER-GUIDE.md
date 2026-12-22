@@ -16,7 +16,9 @@ Everything you need to start YOBIS, choose a mode, use the `yobis` command and f
 
 ## 1. Get YOBIS
 
-Download page: **https://github.com/Raunak-cyber/yobis-os-purple/releases/latest**
+Download page: **https://github.com/Raunak-cyber/yobis-os-purple/releases**
+
+> The current download is **v0.1.0**. Fixes marked "v0.1.1" below are in the source code but not in a released ISO yet.
 
 The ISO is split into two parts (GitHub allows files up to 2 GB). The easiest way is a script that downloads, joins and verifies everything:
 
@@ -27,8 +29,8 @@ The ISO is split into two parts (GitHub allows files up to 2 GB). The easiest wa
 | Linux | `curl -fsSL https://raw.githubusercontent.com/Raunak-cyber/yobis-os-purple/trunk/get-yobis.sh \| bash` |
 
 To join the parts by hand instead:
-- Windows: `cmd /c copy /b yobis-os-purple-amd64.iso.part00+yobis-os-purple-amd64.iso.part01 yobis-os-purple-amd64.iso`
-- Linux/macOS: `cat yobis-os-purple-amd64.iso.part* > yobis-os-purple-amd64.iso`
+- Windows: `cmd /c copy /b yobis-os-purple-20261219.iso.part00+yobis-os-purple-20261219.iso.part01 yobis-os-purple-20261219.iso`
+- Linux/macOS: `cat yobis-os-purple-20261219.iso.part* > yobis-os-purple-20261219.iso`
 
 Read any script before you run it.
 
@@ -49,14 +51,14 @@ Read any script before you run it.
 - **QEMU** (Linux or WSL):
   ```
   qemu-system-x86_64 -machine q35,accel=kvm:tcg -m 4096 -smp 4 -bios /usr/share/ovmf/OVMF.fd \
-    -cdrom yobis-os-purple-amd64.iso -vga std -display gtk \
+    -cdrom yobis-os-purple-20261219.iso -vga std -display gtk \
     -audiodev pa,id=snd0 -device intel-hda -device hda-duplex,audiodev=snd0 -usb -device usb-tablet
   ```
 - A VM uses your computer's internet automatically, so you don't need to set up Wi-Fi.
 - Inside a VM, the host system can see everything. For real privacy, boot from USB.
 
 ### C. Install on a disk (keep it permanently)
-Start YOBIS, then open **Install YOBIS OS Purple** on the desktop or in the Start menu. Back up first. If Windows uses BitLocker, have your recovery key ready. The installer needs at least **15 GB** of free disk space.
+Start YOBIS, then open **Install YOBIS OS Purple** (called **Install Debian** in v0.1.0) on the desktop or in the Start menu. Back up first. If Windows uses BitLocker, have your recovery key ready. The installer needs at least **15 GB** of free disk space.
 
 ---
 
@@ -72,6 +74,7 @@ At the boot menu, press a letter. If you press nothing, **Y** starts after 5 sec
 | **F** | Safe graphics | No | When the screen stays black |
 
 Notes:
+- **v0.1.0:** if Y, G, S or F stops with "file not found", choose **Live system (amd64)** (press **L**) instead. It starts normal YOBIS.
 - **Ghost needs about 8 GB of RAM**, because the whole system is copied into memory.
 - You **choose a mode at start-up**; you can't switch modes while YOBIS runs. To get Ghost-like protection in a running session, use `yobis strict on` and `yobis cam off`.
 - An **installed** YOBIS always saves your work, like any normal OS.

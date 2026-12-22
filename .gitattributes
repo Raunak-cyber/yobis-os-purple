@@ -5,3 +5,5 @@ distro/** text eol=lf
 *.rgb binary
 *.iso binary
 *.ico binary
+*.bin binary
+*.bat -text

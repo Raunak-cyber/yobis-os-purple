@@ -2,7 +2,7 @@
 
 A privacy-first operating system: no Google, no telemetry, trackers blocked, and you control network, mic and camera. It has Windows-familiar hotkeys and runs from a USB stick.
 
-**New here? Read the [User Guide](docs/USER-GUIDE.md)**: boot modes, every `yobis` command, hotkeys and troubleshooting. See [docs/ROADMAP.md](docs/ROADMAP.md) for the vision and plan.
+**New here? Read the [User Guide](docs/USER-GUIDE.md)**: boot modes, every `yobis` command, hotkeys and troubleshooting. **Setting up a new laptop?** [Set up from zero](docs/SETUP-FROM-ZERO.md) covers Debian, all the tools and their commands. [How YOBIS works](docs/HOW-IT-WORKS.md) explains the theory, and [docs/ROADMAP.md](docs/ROADMAP.md) has the vision and plan.
 
 ## Repository layout
 
@@ -10,18 +10,20 @@ A privacy-first operating system: no Google, no telemetry, trackers blocked, and
 |---|---|
 | `distro/` | **YOBIS OS Purple live USB** (Debian 13 base, privacy layer, adaptive Start menu, hotkeys). Build guide: [distro/README.md](distro/README.md) |
 | `kernel/` | The YOBIS Rust kernel, booted by Limine (memory map, page allocator, serial diagnostics, framebuffer splash) |
-| `assets/` | Boot logo data |
-| `docs/` | Roadmap and design notes |
+| `assets/` | Boot logo and boot animation data |
+| `web-preview/` | Desktop design as a web page: open `index.html` in a browser |
+| `tools/` | Build and virtual machine helper scripts |
+| `docs/` | Guides, theory and roadmap |
 
 ## Install YOBIS (no building needed)
 
-**Download page: https://github.com/Raunak-cyber/yobis-os-purple/releases/latest**
+**Download page: https://github.com/Raunak-cyber/yobis-os-purple/releases**
 
 The ISO is split into two parts because of GitHub's 2 GB file limit:
-[ISO part 1](https://github.com/Raunak-cyber/yobis-os-purple/releases/latest/download/yobis-os-purple-amd64.iso.part00) ·
-[ISO part 2](https://github.com/Raunak-cyber/yobis-os-purple/releases/latest/download/yobis-os-purple-amd64.iso.part01) ·
-[SHA256SUMS](https://github.com/Raunak-cyber/yobis-os-purple/releases/latest/download/SHA256SUMS).
-Join them on Windows with `cmd /c copy /b yobis-os-purple-amd64.iso.part00+yobis-os-purple-amd64.iso.part01 yobis-os-purple-amd64.iso`, or on Linux with `cat yobis-os-purple-amd64.iso.part* > yobis-os-purple-amd64.iso`. Live login: `yobis` / `live`. These one-liners download the files, join the split parts and verify the checksum. Read a script before you run it.
+[ISO part 1](https://github.com/Raunak-cyber/yobis-os-purple/releases/download/v0.1.0/yobis-os-purple-20261219.iso.part00) ·
+[ISO part 2](https://github.com/Raunak-cyber/yobis-os-purple/releases/download/v0.1.0/yobis-os-purple-20261219.iso.part01) ·
+[SHA256SUMS](https://github.com/Raunak-cyber/yobis-os-purple/releases/download/v0.1.0/SHA256SUMS).
+Join them on Windows with `cmd /c copy /b yobis-os-purple-20261219.iso.part00+yobis-os-purple-20261219.iso.part01 yobis-os-purple-20261219.iso`, or on Linux with `cat yobis-os-purple-20261219.iso.part* > yobis-os-purple-20261219.iso`. Live login: `yobis` / `live`. These one-liners download the files, join the split parts and verify the checksum. Read a script before you run it.
 
 | You have | Command |
 |---|---|
@@ -49,9 +51,8 @@ Write the ISO from `RELEASES/` to a USB stick with Rufus. Full steps and the hot
 Needs Rust nightly, `make`, `xorriso` and `qemu`.
 
 ```
-make run          # build ISO and boot it in QEMU (BIOS)
-make run-uefi     # same, with UEFI firmware
-make all-hdd      # raw image for a USB stick or disk
+make run          # build ISO and boot it in QEMU (UEFI)
+make run-bios     # same, with BIOS firmware
 ```
 
 `KARCH` selects the architecture (default `x86_64`; also `aarch64`, `riscv64`, `loongarch64` once they're enabled in `kernel/rust-toolchain.toml`).

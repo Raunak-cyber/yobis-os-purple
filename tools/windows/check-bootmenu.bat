@@ -1,0 +1,3 @@
+@echo off
+title YOBIS - reading boot menu files from the ISO
+wsl -d Debian -u root -e bash -c "mkdir -p /mnt/e; mountpoint -q /mnt/e || mount -t drvfs E: /mnt/e; command -v bsdtar >/dev/null || (apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libarchive-tools); ISO=$(ls -1t /mnt/e/YOBIS/RELEASES/*.iso | head -1); rm -rf /mnt/e/YOBIS/RELEASES/grubcheck; mkdir -p /mnt/e/YOBIS/RELEASES/grubcheck; bsdtar -xf $ISO -C /mnt/e/YOBIS/RELEASES/grubcheck boot/grub/grub.cfg boot/grub/config.cfg boot/grub/yobis.cfg boot/grub/live-theme/theme.txt; ls -R /mnt/e/YOBIS/RELEASES/grubcheck"
